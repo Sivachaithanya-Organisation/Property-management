@@ -5,7 +5,7 @@ imagePullSecrets: []
 
 backend:
   image:
-    repository: homefinder-backend      # e.g. registry.example.com/homefinder-backend
+    repository: 324551725570.dkr.ecr.eu-north-1.amazonaws.com/homefinder-backend      # e.g. registry.example.com/homefinder-backend
     tag: "1.0.0"
     pullPolicy: IfNotPresent
   replicaCount: 1
@@ -35,7 +35,7 @@ backend:
 
 frontend:
   image:
-    repository: homefinder-frontend     # e.g. registry.example.com/homefinder-frontend
+    repository: 324551725570.dkr.ecr.eu-north-1.amazonaws.com/homefinder-frontend     # e.g. registry.example.com/homefinder-frontend
     tag: "1.0.0"
     pullPolicy: IfNotPresent
   replicaCount: 1
