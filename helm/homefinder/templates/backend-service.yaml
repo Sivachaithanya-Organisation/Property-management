@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "homefinder.fullname" . }}-backend
+  labels:
+    {{- include "homefinder.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backend
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: {{ .Values.backend.port }}
+      targetPort: http
+  selector:
+    {{- include "homefinder.selectorLabels" (dict "root" . "component" "backend") | nindent 4 }}

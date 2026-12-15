@@ -1,0 +1,6 @@
+apiVersion: v2
+name: homefinder
+description: HomeFinder - rental and property listing app (React frontend, Express API, MongoDB)
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
