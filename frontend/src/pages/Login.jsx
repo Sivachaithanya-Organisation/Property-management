@@ -28,6 +28,7 @@ export default function Login() {
     <div className="container narrow">
       <form className="card pad" onSubmit={submit}>
         <h2 style={{ marginTop: 0 }}>Welcome back</h2>
+        <p className="small muted">Demo account: demo@homefinder.com / demo123</p>
         {error && <div className="alert">{error}</div>}
         <label>Email</label>
         <input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />

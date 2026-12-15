@@ -6,9 +6,11 @@ metadata:
     {{- include "homefinder.labels" . | nindent 4 }}
     app.kubernetes.io/component: backend
 spec:
-  replicas: {{ .Values.backend.replicaCount }}
+  # Data lives in this pod's memory, so exactly one replica must run.
+  # More replicas would each hold their own separate copy of the data.
+  replicas: 1
   strategy:
-    type: {{ .Values.backend.strategy }}
+    type: Recreate
   selector:
     matchLabels:
       {{- include "homefinder.selectorLabels" (dict "root" . "component" "backend") | nindent 6 }}
@@ -27,33 +29,28 @@ spec:
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
-        fsGroup: 1000
       containers:
         - name: backend
           image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
           imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
           ports:
             - name: http
               containerPort: {{ .Values.backend.port }}
           env:
             - name: PORT
               value: {{ .Values.backend.port | quote }}
-            - name: UPLOAD_DIR
-              value: /app/uploads
+            - name: SEED_DATA
+              value: {{ .Values.backend.seedData | quote }}
+            - name: MAX_IMAGE_MB
+              value: {{ .Values.backend.maxImageMB | quote }}
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: {{ include "homefinder.secretName" . }}
                   key: jwt-secret
-            - name: MONGO_URI
-              {{- if .Values.mongodb.enabled }}
-              value: {{ printf "mongodb://%s:27017/homefinder" (include "homefinder.mongoHost" .) | quote }}
-              {{- else }}
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "homefinder.secretName" . }}
-                  key: mongo-uri
-              {{- end }}
             {{- if .Values.backend.corsOrigin }}
             - name: CORS_ORIGIN
               value: {{ .Values.backend.corsOrigin | quote }}
@@ -68,21 +65,10 @@ spec:
             httpGet:
               path: /api/health
               port: http
-            initialDelaySeconds: 20
+            initialDelaySeconds: 15
             periodSeconds: 20
           resources:
             {{- toYaml .Values.backend.resources | nindent 12 }}
-          volumeMounts:
-            - name: uploads
-              mountPath: /app/uploads
-      volumes:
-        - name: uploads
-          {{- if .Values.backend.persistence.enabled }}
-          persistentVolumeClaim:
-            claimName: {{ default (printf "%s-uploads" (include "homefinder.fullname" .)) .Values.backend.persistence.existingClaim }}
-          {{- else }}
-          emptyDir: {}
-          {{- end }}
       {{- with .Values.backend.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

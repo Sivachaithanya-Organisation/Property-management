@@ -34,7 +34,7 @@ export default function App() {
           <Route path="*" element={<div className="container">Page not found.</div>} />
         </Routes>
       </main>
-      <footer className="footer">© {new Date().getFullYear()} HomeFinder</footer>
+      <footer className="footer">© {new Date().getFullYear()} HomeFinder · Demo mode: data is kept in memory and resets when the server restarts</footer>
     </>
   );
 }

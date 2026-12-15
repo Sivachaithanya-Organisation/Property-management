@@ -28,7 +28,3 @@ app.kubernetes.io/component: {{ .component }}
 {{- include "homefinder.fullname" . -}}
 {{- end -}}
 {{- end -}}
-
-{{- define "homefinder.mongoHost" -}}
-{{- printf "%s-mongodb" (include "homefinder.fullname" .) -}}
-{{- end -}}

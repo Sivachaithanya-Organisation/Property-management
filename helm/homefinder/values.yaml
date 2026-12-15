@@ -1,42 +1,38 @@
 # Default values for the HomeFinder chart.
+#
+# The app keeps all data (users, listings, photos) in memory. There is no database and no
+# persistent volume, so data resets whenever the backend pod restarts.
 
 imagePullSecrets: []
 #  - name: my-registry-secret
 
 backend:
   image:
-    repository: 324551725570.dkr.ecr.eu-north-1.amazonaws.com/homefinder-backend      # e.g. registry.example.com/homefinder-backend
-    tag: "1.0.0"
+    repository: 324551725570.dkr.ecr.eu-north-1.amazonaws.com/homefinder-backend      # e.g. 324551725570.dkr.ecr.eu-north-1.amazonaws.com/homefinder-backend
+    tag: "2.0.0"
     pullPolicy: IfNotPresent
-  replicaCount: 1
   port: 5000
+  # Load sample listings and a demo account (demo@homefinder.com / demo123) on start.
+  seedData: true
+  # Cap for uploaded photos held in memory (keep well below the memory limit).
+  maxImageMB: 100
   # Extra allowed origin for CORS. Leave empty when everything is served from one host.
   corsOrigin: ""
-  # Recreate is required for single-writer (ReadWriteOnce) volumes.
-  strategy: Recreate
   resources:
     requests:
       cpu: 100m
-      memory: 128Mi
+      memory: 256Mi
     limits:
       cpu: 500m
       memory: 512Mi
-  # Uploaded property photos are stored here.
-  persistence:
-    enabled: true
-    size: 5Gi
-    storageClass: ""                    # "" = cluster default
-    accessModes:
-      - ReadWriteOnce                   # use ReadWriteMany if you run replicaCount > 1
-    existingClaim: ""
   nodeSelector: {}
   tolerations: []
   affinity: {}
 
 frontend:
   image:
-    repository: 324551725570.dkr.ecr.eu-north-1.amazonaws.com/homefinder-frontend     # e.g. registry.example.com/homefinder-frontend
-    tag: "1.0.0"
+    repository: 324551725570.dkr.ecr.eu-north-1.amazonaws.com/homefinder-frontend     # e.g. 324551725570.dkr.ecr.eu-north-1.amazonaws.com/homefinder-frontend
+    tag: "2.0.0"
     pullPolicy: IfNotPresent
   replicaCount: 1
   port: 80
@@ -51,33 +47,11 @@ frontend:
   tolerations: []
   affinity: {}
 
-# In-cluster MongoDB (single instance StatefulSet).
-# For production prefer a managed / replicated MongoDB: set enabled=false and give externalUri.
-mongodb:
-  enabled: true
-  image:
-    repository: mongo
-    tag: "7"
-    pullPolicy: IfNotPresent
-  persistence:
-    size: 5Gi
-    storageClass: ""
-  resources:
-    requests:
-      cpu: 100m
-      memory: 256Mi
-    limits:
-      cpu: 500m
-      memory: 1Gi
-  # Used only when mongodb.enabled=false, e.g. mongodb+srv://user:pass@cluster/homefinder
-  externalUri: ""
-
 auth:
   # Secret used to sign login tokens. If empty, a random one is generated on first install
   # and kept across upgrades.
   jwtSecret: ""
-  # Or reference your own Secret. It must contain key "jwt-secret"
-  # (and key "mongo-uri" when mongodb.enabled=false).
+  # Or reference your own Secret containing the key "jwt-secret".
   existingSecret: ""
 
 ingress:

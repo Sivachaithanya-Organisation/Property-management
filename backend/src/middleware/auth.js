@@ -1,12 +1,20 @@
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 
-const SECRET = () => process.env.JWT_SECRET || 'dev-secret-change-me';
+// If JWT_SECRET is not provided, use a random one for this process (tokens die on restart,
+// which matches the in-memory data store).
+const FALLBACK = crypto.randomBytes(32).toString('hex');
+const SECRET = () => process.env.JWT_SECRET || FALLBACK;
 
 exports.signToken = (userId) => jwt.sign({ id: userId }, SECRET(), { expiresIn: '7d' });
 
-exports.requireAuth = (req, res, next) => {
+const readToken = (req) => {
   const header = req.headers.authorization || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  return header.startsWith('Bearer ') ? header.slice(7) : null;
+};
+
+exports.requireAuth = (req, res, next) => {
+  const token = readToken(req);
   if (!token) return res.status(401).json({ message: 'Authentication required' });
   try {
     req.userId = jwt.verify(token, SECRET()).id;
@@ -17,13 +25,12 @@ exports.requireAuth = (req, res, next) => {
 };
 
 exports.optionalAuth = (req, res, next) => {
-  const header = req.headers.authorization || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  const token = readToken(req);
   if (token) {
     try {
       req.userId = jwt.verify(token, SECRET()).id;
     } catch {
-      /* ignore */
+      /* treat as anonymous */
     }
   }
   next();
