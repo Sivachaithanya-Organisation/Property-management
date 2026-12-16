@@ -52,4 +52,4 @@ jobs:
         run: aws eks update-kubeconfig --name Siva-Sample --region eu-north-1
 
       - name: helm install or upgrade
-        run: helm upgrade --install homefinder ./helm/homefinder -n homefinder --set image.tag=${{ github.sha }} --wait --timeout 2m
+        run: helm upgrade --install homefinder ./helm/homefinder -n homefinder --set backend.image.tag=${{ github.sha }} --set frontend.image.tag=${{ github.sha }} --wait --timeout 2m
