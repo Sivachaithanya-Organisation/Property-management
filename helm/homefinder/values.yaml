@@ -9,7 +9,7 @@ imagePullSecrets: []
 backend:
   image:
     repository: 324551725570.dkr.ecr.eu-north-1.amazonaws.com/homefinder-backend      # e.g. 324551725570.dkr.ecr.eu-north-1.amazonaws.com/homefinder-backend
-    tag: "2.0.0"
+    tag: "${{ github.sha }}"
     pullPolicy: IfNotPresent
   port: 5000
   # Load sample listings and a demo account (demo@homefinder.com / demo123) on start.
@@ -32,7 +32,7 @@ backend:
 frontend:
   image:
     repository: 324551725570.dkr.ecr.eu-north-1.amazonaws.com/homefinder-frontend     # e.g. 324551725570.dkr.ecr.eu-north-1.amazonaws.com/homefinder-frontend
-    tag: "2.0.0"
+    tag: "${{ github.sha }}"
     pullPolicy: IfNotPresent
   replicaCount: 1
   port: 80
